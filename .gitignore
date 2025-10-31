@@ -1,0 +1,24 @@
+# AI Model files (too large for git - download separately)
+backend/models/cache/*.onnx
+
+# Node modules
+frontend/node_modules/
+
+# Environment files
+backend/.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# OS files
+.DS_Store
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
