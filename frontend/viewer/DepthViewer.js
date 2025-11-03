@@ -495,9 +495,18 @@ export class DepthViewer {
         this.isExporting = true;
         this.exportProgress = 0;
 
-        // Store original size
+        // Store original settings to restore after export
         const originalWidth = this.renderer.domElement.width;
         const originalHeight = this.renderer.domElement.height;
+        const originalShowDepth = this.options.showDepth;
+
+        // CRITICAL: Always show the real photo (not depth map) during export
+        // This ensures the exported video shows the color image with 3D parallax, not the grayscale depth visualization
+        this.options.showDepth = false;
+        if (this.material && this.material.uniforms) {
+            this.material.uniforms.showDepth.value = false;
+        }
+        console.log('✅ Ensured real photo will be rendered (not depth map)');
 
         // Resize canvas to export resolution
         this.renderer.setSize(width, height);
@@ -523,10 +532,16 @@ export class DepthViewer {
             const blob = new Blob(chunks, { type: 'video/webm' });
             this.downloadVideo(blob);
 
-            // Restore original size
+            // Restore original settings
             this.renderer.setSize(originalWidth, originalHeight);
             this.camera.aspect = originalWidth / originalHeight;
             this.camera.updateProjectionMatrix();
+
+            // Restore original depth view setting
+            this.options.showDepth = originalShowDepth;
+            if (this.material && this.material.uniforms) {
+                this.material.uniforms.showDepth.value = originalShowDepth;
+            }
 
             this.isExporting = false;
             console.log('✅ Video export complete!');
